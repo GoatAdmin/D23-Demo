@@ -1,2 +1,25 @@
 # D23-Demo
-D23 tracking and difm tracking demo
+
+Clickable demos for tracking D23 items by document number. All data is made up.
+
+**Never put real document numbers, serial numbers, names or D23 files in this repository. It is public.**
+
+| Demo | Link | File |
+| --- | --- | --- |
+| D23 accountability (DIFM, wheels and tires, log) | https://goatadmin.github.io/D23-Demo/ | `index.html` |
+| Wheel and tire tracker (shop steps) | https://goatadmin.github.io/D23-Demo/wheel-tire/ | `wheel-tire/index.html` |
+
+Entries stay in each person's own browser. Nobody else sees them.
+
+## Turn on the links
+
+Settings, then Pages. Set the source to **Deploy from a branch**, the branch to `main` and the folder to `/ (root)`, then Save. Wait about 2 minutes.
+
+## What can go wrong
+
+| Problem | Fix |
+| --- | --- |
+| Link shows 404 | Wait 2 minutes, then check the Pages settings and the capital letters in the link |
+| Old version showing | Ctrl+Shift+R |
+| Link blocked at work | The network may block github.io. Show it on a personal device |
+| Entries missing on another computer | Expected. They stay in one browser |

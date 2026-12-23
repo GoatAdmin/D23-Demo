@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wheel and tire tracker demo</title>
+<meta name="claude:search" content="A working demo of a red and gold wheel and tire shop tracker with made-up data. Follow each shop's wheels and tires by document number, compare them with a pasted D23 supply listing, move them through shop steps, link tires to wheels, turn items in with a document number check, and mark them cleared by supply. Also called a W&T log, supply accountability log or document number register.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f1f1,#170d0d);--card:light-dark(#fff,#231616);--ink:light-dark(#2b0a0a,#f7eaea);--soft:light-dark(#685656,#c5adad);--line:light-dark(#dccdcd,#4b3131);--tint:light-dark(#f8e6e6,#3c1f1f);--head:#5c1414;--red:light-dark(#b22222,#c93434);--redtext:light-dark(#a51d1d,#ff9d9d);--gold:#f2c14e;--tail:light-dark(#2b0a0a,#0c0505);--open:light-dark(#fbeccb,#4d3812);--opent:light-dark(#623b04,#ffdc93);--done:light-dark(#e2f0d8,#243d1a);--donet:light-dark(#24500d,#c0e8a8);--wait:light-dark(#dcebf7,#17364d);--waitt:light-dark(#0f436b,#b5dcf8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:var(--card);font-weight:600;cursor:pointer}
+button:hover{background:var(--tint)}button.go{background:var(--red);border-color:var(--red);color:#fff}button.go:hover{background:#8e1a1a}
+input,select,textarea{width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background-color:var(--card);font-size:16px}
+select{appearance:none;padding-right:34px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23988' stroke-width='2'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;cursor:pointer}
+:disabled{opacity:.6;cursor:not-allowed}:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
+.tail{background:var(--tail);color:#fff;font:700 14px/1 Consolas,"Courier New",monospace;padding:7px 9px;border-radius:6px;white-space:nowrap}
+.pill{font-size:13px;line-height:1.3;padding:3px 10px;border-radius:99px;background:var(--tint);white-space:nowrap}
+.sO{background:var(--open);color:var(--opent);font-weight:700}.sW{background:var(--wait);color:var(--waitt);font-weight:700}.sD{background:var(--done);color:var(--donet);font-weight:700}.sN{background:var(--red);color:#fff;font-weight:700}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.soft{color:var(--soft);font-size:13px}.late{color:var(--redtext);font-weight:700}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.demo{background:var(--gold);color:#2b0a0a;padding:6px 20px;font-size:13px;font-weight:600;text-align:center}
+header{position:relative;overflow:hidden;background:var(--head);color:#fff;padding:18px 24px;display:flex;justify-content:space-between;align-items:center;gap:16px}
+header svg{position:absolute;left:50%;top:-42px;width:340px;height:200px;transform:translateX(-50%);pointer-events:none}
+header>div{position:relative}header>div:last-child{flex:none}header h1{font-size:30px;line-height:1.05;font-weight:800;color:var(--gold)}
+.who{display:flex;gap:8px}header label{font-size:13px;display:block}header select{background-color:#451010;border-color:#8d3c3c;color:#fff;width:150px}
+@media(max-width:600px){header{padding:14px 16px}header h1{font-size:22px}.who{flex-direction:column;gap:4px}header select{width:120px;padding-inline:10px 28px}}
+.bar{background:var(--card);border-bottom:1px solid var(--line);padding:14px 24px;display:grid;grid-template-columns:minmax(200px,2fr) repeat(4,minmax(105px,1fr)) auto;gap:10px}
+.tabs{padding:12px 24px 0;display:flex;flex-wrap:wrap;gap:8px}.tabs button{border-radius:99px}.tabs [aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}.tabs b{margin-left:4px}
+.bar2{padding:10px 24px 0;display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center}
+@media(max-width:1000px){.bar{grid-template-columns:repeat(2,minmax(0,1fr));padding:12px 16px}.bar>:first-child,.bar>:last-child{grid-column:1/-1}.tabs,.bar2{padding-inline:16px}}
+</style>
+<div class="demo">Demo with made-up data. Don't enter real document numbers, serial numbers or names.</div>
+<header>
+<svg viewBox="0 0 340 200" aria-hidden="true"><g fill="#7b2424"><circle cx="105" cy="100" r="92"/><circle cx="262" cy="112" r="68"/></g><g fill="#5c1414"><circle cx="105" cy="100" r="56"/><circle cx="262" cy="112" r="40"/></g><g fill="#7b2424"><circle cx="105" cy="100" r="48"/><circle cx="262" cy="112" r="34"/></g><g fill="none" stroke="#5c1414" stroke-width="13" stroke-dasharray="13 13.9"><circle cx="105" cy="100" r="34.3"/><circle cx="262" cy="112" r="24" stroke-width="9" stroke-dasharray="9 9.85"/></g><g fill="#5c1414"><circle cx="105" cy="100" r="13"/><circle cx="262" cy="112" r="9"/></g></svg>
+<div><p>Supply accountability</p><h1>Wheel and tire tracker</h1></div>
+<div class="who"><div><label for="mine">My shop</label><select id="mine"></select></div><div><label for="me">Acting as</label><select id="me"></select></div></div>
+</header>
+<div class="bar">
+<input id="q" type="search" placeholder="Search document number, serial, location, name" aria-label="Search">
+<select id="fShop" aria-label="Shop"></select><select id="fKind" aria-label="Wheel or tire"></select><select id="fType" aria-label="Aircraft and position"></select><select id="fStep" aria-label="Status"></select>
+<button class="go" data-m="entry">+ New item</button>
+</div>
+<div class="tabs" id="tabs" role="group" aria-label="Lists"></div>
+<div class="bar2"><span class="soft" id="count" aria-live="polite"></span>
+<div class="row"><button class="go" data-m="d23">Check against D23</button><button data-m="report">Staff meeting numbers</button><button data-m="shops">Shop steps</button><button data-m="help">How to use</button><button id="reset">Reset demo</button></div></div>
+
+<style>
+main{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:16px;padding:12px 24px 24px;align-items:start}
+#list{display:grid;gap:8px}.job{display:block;width:100%;height:auto;text-align:left;padding:12px 14px;font-weight:400;border-radius:10px}
+.job[aria-current=true]{background:var(--tint);border-color:var(--redtext)}.job b.doc{display:block;font:700 17px/1.3 Consolas,"Courier New",monospace;margin:8px 0 2px;overflow-wrap:anywhere}
+#detail{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px}
+#detail h2{font:700 26px/1.15 Consolas,"Courier New",monospace;margin:14px 0;overflow-wrap:anywhere}#detail h3{font-size:17px;margin:18px 0 8px}
+.steps{display:flex;flex-wrap:wrap;gap:6px;list-style:none;padding:0;margin:0 0 14px}.steps li{flex:1 1 74px;padding:8px;border-radius:8px;background:var(--bg);font-size:13px;line-height:1.35}.steps b{display:block;font-size:14px}.steps .past{background:var(--done);color:var(--donet)}.steps .now{background:var(--open);color:var(--opent);outline:2px solid currentColor;outline-offset:-2px}
+.flag{background:var(--tint);color:var(--redtext);font-weight:600;border-radius:10px;padding:10px 14px;margin-bottom:12px}.flag p+p{margin-top:4px}
+.proof{background:var(--wait);color:var(--waitt);border-radius:10px;padding:12px 14px;margin-bottom:14px;overflow-wrap:anywhere}.proof.ok{background:var(--done);color:var(--donet)}.proof button{color:var(--ink);margin-top:8px}
+dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:0}dt{font-size:13px;color:var(--soft)}dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+.note{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-top:8px;white-space:pre-wrap;overflow-wrap:anywhere}.hist{font-size:13px;color:var(--soft)}
+#back{display:none}
+@media(min-width:900px){#list,#detail{max-height:calc(100vh - 270px);min-height:460px;overflow:auto}#list{padding:2px;align-content:start}}
+@media(max-width:899px){main{grid-template-columns:minmax(0,1fr);padding:12px 16px}#detail{display:none}.show #detail{display:block}.show #list,body:has(.show) :is(.bar,.bar2,.tabs){display:none}#back{display:inline-block;margin-bottom:12px}}
+</style>
+<main id="main"><div id="list"></div><section id="detail" aria-label="Item details"></section></main>
+
+<style>
+dialog{width:min(780px,calc(100vw - 20px));max-height:calc(100vh - 24px);padding:0;border:0;border-radius:14px;background:var(--card);color:var(--ink);overflow:auto}dialog::backdrop{background:#1c0606b0}
+.dh{position:sticky;top:0;z-index:2;background:var(--head);color:var(--gold);padding:10px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px}.dh h2{font-size:21px}.dh button{background:none;border-color:#8d3c3c;color:#fff}
+.db{padding:18px 20px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.db .w{grid-column:1/-1}.lab{display:block;font-size:13px;font-weight:600;margin-bottom:4px}
+.tick{display:inline-flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}.tick input{width:20px;min-height:20px;height:20px;margin:0;accent-color:#b22222;flex:none}
+.err{color:var(--redtext);font-weight:600}.err:empty{display:none}.end{justify-content:flex-end}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{background:var(--red);color:#fff}.num td{white-space:nowrap}.num td:not(:first-child),.num th:not(:first-child){text-align:right}.num tr:last-child td{font-weight:700;border-bottom:0}
+.drow{display:flex;flex-wrap:wrap;gap:2px 12px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}.drow .soft{flex:1 1 200px}.drow select{width:150px}.shop{border-top:1px solid var(--line);padding-top:10px}.help h3{font-size:16px;margin:12px 0 4px}.help ol{margin:0;padding-left:22px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#2b0a0a;color:#fff;padding:12px 20px;border-radius:10px;font-weight:600;z-index:9;max-width:calc(100vw - 32px)}#toast:empty{display:none}
+@media(max-width:600px){.db{grid-template-columns:minmax(0,1fr)}}
+@media print{body>*:not(#dlg){display:none!important}#dlg{position:absolute;inset:0 0 auto 0;margin:0;width:100%;max-width:none;max-height:none;overflow:visible}.dh button,.np{display:none!important}:root{color-scheme:light!important}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+</style>
+<dialog id="dlg" aria-labelledby="dt"><form id="f" novalidate><div class="dh"><h2 id="dt"></h2><button type="button" data-x>Close</button></div><div class="db" id="db"></div></form></dialog>
+<datalist id="names"></datalist>
+<div id="toast" role="status"></div>
+
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+// ---- Change these for another shop or unit ----
+const TYPES=['C-17 M','C-17 N','C-130 M','C-130 N','KC-135 M','KC-135 N','KC-46 M','KC-46 N','E-3 M','E-3 N'];
+const STEPS=['T/D','FAB/Paint','B/U','SC/LC'],COND=['A - serviceable','F - repairable','H - condemned'];
+const LIMIT={step:5,nrts:5,own:14,supply:14}; // days before Needs attention: in one step, NRTS, since issue, waiting on supply
+const PEOPLE=['TSgt Voss','SSgt Harlow','SSgt Kerr','SrA Pike','SrA Lowe','A1C Dunn'];
+const KEY='wt-tracker-v1';
+// -----------------------------------------------
+const D=864e5,two=n=>String(n).padStart(2,'0'),M='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
+const day=t=>{const d=new Date(t);return d.getDate()+' '+M[d.getMonth()]+' '+d.getFullYear()},when=t=>{const d=new Date(t);return two(d.getHours())+':'+two(d.getMinutes())+', '+day(t)};
+const ymd=t=>{const d=new Date(t);return d.getFullYear()+'-'+two(d.getMonth()+1)+'-'+two(d.getDate())},mon=s=>s?M[+s.slice(5)-1]+' '+s.slice(0,4):'';
+const days=t=>Math.floor((Date.now()-t)/D),nd=n=>n+(n===1?' day':' days'),norm=s=>String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+function sample(){const n=Date.now(),doc=(d,s)=>{const t=new Date(n-d*D),j=Math.round((new Date(t.getFullYear(),t.getMonth(),t.getDate())-new Date(t.getFullYear(),0,0))/D);return'X999ZZ'+t.getFullYear()%10+String(j).padStart(3,'0')+String(s).padStart(4,'0')};
+const mk=(id,kind,type,shop,d,since,status,by,x={})=>({id,kind,type,shop,at:n-d*D,since:n-since*D,status,by,cin:'Unserviceable',doc:doc(d,id),loc:'Cage 2',src:'Supply',nsn:type[0]==='K'?(kind==='Wheel'?'1630000000135':'2620000000135'):(kind==='Wheel'?'1630000000130':'2620000000130'),sn:'',sn2:'',jcn:'',tag:'',rdd:'',got:by,d:{},notes:[],mate:0,log:[[n-d*D,'Received',by],...(since<d?[[n-since*D,'Moved to '+status,by]]:[])],...x});
+const turn=(d,who,out,prev,c)=>({at:n-d*D,by:'SSgt Kerr',who,out,prev,cond:c||COND[0],files:[]});
+const later=new Date(n+400*D),old=new Date(n-60*D),ym=d=>d.getFullYear()+'-'+two(d.getMonth()+1);
+return{me:'SrA Pike',mine:'Shop A',shops:[{name:'Shop A',steps:[...STEPS]},{name:'Shop B',steps:['T/D','B/U','SC/LC']},{name:'Shop C',steps:[]}],items:[
+mk(1,'Wheel','KC-135 M','Shop A',4,1,'B/U','SrA Lowe',{loc:'Build-up bench',sn:'0417',sn2:'0418',jcn:'000000101',tag:'900101',rdd:ym(later),d:{td:'SrA Lowe',fd:ymd(n-3*D),fp:ymd(n-D)},notes:[[n-D,'SSgt Harlow','Back from paint. Inner half has light corrosion cleaned up, good to build.']],log:[[n-4*D,'Received','SrA Lowe'],[n-3.6*D,'Moved to T/D','SrA Lowe'],[n-3*D,'Moved to FAB/Paint','SrA Lowe'],[n-D,'Moved to B/U','SSgt Harlow']]}),
+mk(2,'Wheel','C-130 M','Shop A',2,.4,'T/D','SrA Pike',{loc:'T/D stand 1',sn:'2201',sn2:'2202',jcn:'000000102',tag:'900102',rdd:ym(later)}),
+mk(3,'Wheel','C-130 N','Shop B',12,9,'T/D','A1C Dunn',{sn:'3310',sn2:'3311',jcn:'000000103',tag:'900103'}),
+mk(4,'Wheel','KC-46 M','Shop A',6,5,'NRTS','SSgt Harlow',{sn:'11020',sn2:'11021',jcn:'000000104',tag:'900104',rdd:ym(old),d:{why:'RDD past due, needs overhaul'}}),
+mk(5,'Wheel','KC-135 N','Shop A',7,.6,'RTS','SSgt Kerr',{sn:'0733',sn2:'0734',jcn:'000000105',tag:'900105',mate:9,d:{td:'A1C Dunn',b5:'SrA Pike',b7:'SSgt Kerr',bin:'12',sc:'A1C Dunn',lc:'SrA Lowe',fin:'TSgt Voss'}}),
+mk(6,'Wheel','C-17 M','Shop A',26,19,'Turned in','SrA Lowe',{sn:'5150',sn2:'5151',jcn:'000000106',tag:'900106',d:{why:'Bad race'},turn:turn(19,'Mr. Alder (CRF)','NRTS','NRTS',COND[1])}),
+mk(7,'Wheel','KC-46 N','Shop B',9,3,'Turned in','A1C Dunn',{cin:'Serviceable',sn:'7001',sn2:'7002',jcn:'000000107',tag:'900107',mate:10,d:{td:'A1C Dunn',b5:'A1C Dunn',b7:'SSgt Kerr',bin:'4',sc:'SrA Pike',lc:'SrA Pike',fin:'TSgt Voss'},turn:turn(3,'Ms. Rowan (CRF)','RTS','RTS')}),
+mk(8,'Tire','KC-135 M','Shop A',5,5,'On shelf','SrA Lowe',{cin:'New',sn:'T80111',loc:''}),
+mk(9,'Tire','KC-135 N','Shop A',10,2,'On wheel','SrA Pike',{cin:'New',sn:'T80112',mate:5}),
+mk(10,'Tire','KC-46 N','Shop B',11,3,'Turned in','A1C Dunn',{cin:'New',sn:'T80113',mate:7,turn:turn(3,'Ms. Rowan (CRF)','RTS','On wheel')}),
+mk(11,'Tire','C-130 M','Shop A',21,21,'On shelf','SrA Pike',{cin:'Serviceable',sn:'T80114'}),
+mk(12,'Tire','C-17 M','Shop A',1,1,'NRTS','SrA Lowe',{sn:'T80115',d:{why:'Worn to limits'}}),
+mk(13,'Tire','KC-46 M','Shop B',2,2,'On shelf','A1C Dunn',{cin:'New',sn:'T80116',doc:''}),
+mk(14,'Wheel','C-130 M','Shop C',3,3,'Received','SSgt Harlow',{cin:'New',sn:'6601',sn2:'6602',tag:'900114'}),
+mk(15,'Wheel','KC-135 M','Shop A',34,24,'Cleared','SrA Pike',{sn:'0512',sn2:'0513',jcn:'000000115',tag:'900115',d:{td:'SrA Pike',b5:'SrA Pike',b7:'SSgt Kerr',sc:'A1C Dunn',lc:'A1C Dunn',fin:'TSgt Voss'},turn:turn(28,'Mr. Alder (CRF)','RTS','RTS'),clear:{at:n-24*D,date:ymd(n-24*D),by:'SSgt Harlow'}}),
+mk(16,'Tire','KC-135 M','Shop A',8,8,'On shelf','SSgt Kerr',{cin:'New',sn:'T80117'})]}}
+let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch{}if(!S?.items)S=sample();S.mine??=S.shops[0].name;
+let sel=1,view='open',cur=null,tt;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}},toast=m=>{$('toast').textContent=m;clearTimeout(tt);tt=setTimeout(()=>$('toast').textContent='',3200)};
+const get=id=>S.items.find(j=>j.id===id),k14=s=>norm(s).slice(0,14),clr=()=>{['q','fKind','fType','fStep'].forEach(i=>$(i).value='');$('fShop').value=S.mine},log=(j,t)=>j.log.push([Date.now(),t,S.me]),put=(j,s)=>{j.status=s;j.since=Date.now()};
+const opts=(a,first,v)=>(first!==undefined?`<option value="">${first}</option>`:'')+a.map(x=>{const[k,l]=Array.isArray(x)?x:[x,x];return`<option value="${esc(k)}"${String(k)===String(v??'')?' selected':''}>${esc(l)}</option>`}).join('');
+const closed=j=>j.status==='Turned in'||j.status==='Cleared';
+const path=j=>{const s=S.shops.find(s=>s.name===j.shop)?.steps||STEPS;return['Received',...STEPS.filter(x=>s.includes(x)||x===j.status),'RTS']};
+const pill=j=>`<span class="pill ${{NRTS:'sN','Turned in':'sW',Cleared:'sD',RTS:'sD'}[j.status]||'sO'}">${j.status}</span>`;
+const nm=j=>j.doc||'No document number';
+function issues(j){if(j.del||j.status==='Cleared')return[];const o=[],a=days(j.since);
+if(!j.doc)o.push('No document number. It can\'t be turned in without one.');
+else{if(S.items.some(k=>k!==j&&!k.del&&k14(k.doc)===k14(j.doc)))o.push('Another item has this same document number.');if(!/^[A-Z0-9]{14,15}$/.test(j.doc))o.push('Document number isn\'t 14 or 15 characters. Check the tag.')}
+if(j.status==='Turned in'){if(a>=LIMIT.supply)o.push('Turned in '+nd(a)+' ago and supply hasn\'t cleared it.');return o}
+if(j.status==='NRTS'&&a>=LIMIT.nrts)o.push('NRTS for '+nd(a)+' and not turned in.');
+const own=days(j.at);if(own>=LIMIT.own&&j.status!=='On wheel')o.push('Issued '+nd(own)+' ago and still on hand.');if(!j.loc&&j.status!=='On wheel')o.push('No location. Find it and set where it is.');if(!j.type)o.push('Aircraft and position not set.');
+if(j.kind==='Wheel'&&j.status!=='NRTS'){if(a>=LIMIT.step)o.push('In '+j.status+' for '+nd(a)+'.');if(j.d.b5&&!j.mate)o.push('Built with no tire document number linked.');if(j.rdd&&j.rdd<ymd(Date.now()).slice(0,7))o.push('RDD is past due.')}return o}
+const VIEWS=[['open','On hand',j=>!j.del&&!closed(j)],['att','Needs attention',j=>issues(j).length>0],['wait','Waiting on supply',j=>!j.del&&j.status==='Turned in'],['done','Cleared',j=>!j.del&&j.status==='Cleared'],['all','All',j=>!j.del],['del','Deleted',j=>!!j.del]];
+function base(){const q=$('q').value.trim().toLowerCase(),qn=norm(q);return S.items.filter(j=>(!$('fShop').value||j.shop===$('fShop').value)&&(!$('fKind').value||j.kind===$('fKind').value)&&(!$('fType').value||j.type===$('fType').value)&&(!$('fStep').value||j.status===$('fStep').value)&&(!q||(qn&&norm(j.doc).includes(qn))||[j.sn,j.sn2,j.loc,j.src,j.nsn,j.jcn,j.tag,j.by,j.got,j.turn?.who,...Object.values(j.d),...j.notes.flat(),...j.log.map(l=>l[2])].join(' ').toLowerCase().includes(q)))}
+const match=b=>b.filter(VIEWS.find(v=>v[0]===view)[2]).sort((a,b)=>view==='wait'||view==='att'?a.since-b.since:b.since-a.since);
+function list(){const b=base(),m=match(b);if(!m.some(j=>j.id===sel))sel=m[0]?.id;
+$('tabs').innerHTML=VIEWS.map(v=>`<button data-v="${v[0]}" aria-pressed="${v[0]===view}">${v[1]} <b>${b.filter(v[2]).length}</b></button>`).join('');
+const w=m.filter(j=>j.kind==='Wheel').length,t=m.length-w;$('count').textContent=`${w} ${w===1?'wheel':'wheels'}, ${t} ${t===1?'tire':'tires'}`+(view==='wait'||view==='att'?', oldest first':'');
+$('list').innerHTML=m.map(j=>{const i=issues(j);return`<button class="job" data-id="${j.id}" aria-current="${j.id===sel}"><span class="row"><span class="tail">${j.type||'Not set'}</span><span class="pill">${j.kind}</span>${pill(j)}${$('fShop').value?'':`<span class="pill">${esc(j.shop)}</span>`}</span><b class="doc">${esc(nm(j))}</b>${i.length?`<span class="late">${esc(i[0])}${i.length>1?' +'+(i.length-1)+' more':''}</span><br>`:''}<span class="soft">${j.status==='Turned in'?'Taken by '+esc(j.turn.who)+', '+day(j.turn.at):j.status==='Cleared'?'Cleared '+day(j.clear.at):(j.loc?esc(j.loc)+' · ':'')+(days(j.since)?nd(days(j.since))+' in this status':'Moved here in the last 24 hours')}</span></button>`}).join('')||`<p style="padding:24px 4px">${view==='att'?'Nothing needs attention with these filters.':'No items match these filters.'}</p>`;detail()}
+const LAB={td:'T/D tech',fd:'FAB drop-off',fp:'FAB pick-up',b5:'5-level builder',b7:'7-level inspector',bin:'Bolt bin',sc:'Stretch check',lc:'Leak check',fin:'Final build 7-level',why:'NRTS reason'};
+const dd=(l,v)=>`<div><dt>${l}</dt><dd>${esc(v)||'None'}</dd></div>`,bt=(m,l,go)=>`<button data-m="${m}"${go?' class="go"':''}>${l}</button>`;
+function detail(){const j=get(sel),el=$('detail');if(!j){el.innerHTML='<button id="back">Back to list</button><p>Pick an item to see its details.</p>';return}
+const m=j.mate&&get(j.mate),i=issues(j),s=j.status,W=j.kind==='Wheel';let b='';
+if(j.del)b='<button class="go" data-do="restore">Restore</button>';
+else if(s==='Turned in')b=bt('clear','Supply cleared it',1)+bt('undo','Undo turn-in');
+else if(s==='Cleared')b=bt('undo','Undo clear');
+else{if(s==='RTS'||s==='NRTS')b+=bt('turn','Turn in',1);else if(W)b+=bt('next','Move to next step',1);
+if(s==='On shelf')b+=bt('link','Put on a wheel',1);if(W&&j.d.b5&&!m&&s!=='NRTS')b+=bt('link','Link tire');
+if(m)b+=`<button data-do="unlink">Unlink ${W?'tire':'wheel'}</button>`;
+if(s!=='NRTS'&&s!=='On wheel')b+=bt('nrts','Mark NRTS');if((W&&s!=='Received')||(!W&&s==='NRTS'))b+=bt('back','Move back');b+=bt('loc','Set location')+bt('edit','Edit')+bt('del','Delete')}
+const P=W?[...(s==='NRTS'||j.turn?.out==='NRTS'?['Received','NRTS']:path(j)),'Turned in','Cleared']:[s==='NRTS'||j.turn?.out==='NRTS'?'NRTS':'On shelf',...(s==='NRTS'||j.turn?.out==='NRTS'?[]:['On wheel']),'Turned in','Cleared'],at=P.indexOf(s);
+el.innerHTML=`<button id="back">Back to list</button><div class="row"><span class="tail">${j.type||'Not set'}</span><span class="pill">${j.kind}</span>${pill(j)}<span class="pill">${esc(j.shop)}</span></div><h2>${esc(nm(j))}</h2>
+<ol class="steps">${P.map((p,k)=>{const l=j.log.filter(l=>l[1]==='Moved to '+p||l[1]===p).pop();return`<li class="${k<at||s==='Cleared'?'past':k===at?'now':''}"><b>${p}</b>${k<=at&&l?day(l[0]).slice(0,-5)+'<br>'+esc(l[2]):''}</li>`}).join('')}</ol>
+${i.length?`<div class="flag">${i.map(x=>`<p>${esc(x)}</p>`).join('')}</div>`:''}
+${j.turn?`<div class="proof ${j.clear?'ok':''}"><b>${j.clear?'Closed. Supply cleared it '+(j.clear.date?day(new Date(j.clear.date+'T12:00')):day(j.clear.at))+'.':'Shop is covered. Waiting on supply to clear it.'}</b><p>${esc(j.doc)} was taken by ${esc(j.turn.who)} at ${when(j.turn.at)}. Condition ${esc(j.turn.cond)}. Turned in by ${esc(j.turn.by)}, signed paperwork in hand${j.turn.files?.length?', file: '+esc(j.turn.files.join(', ')):''}.</p><button data-do="proof">Copy turn-in details</button></div>`:''}
+<div class="row" style="margin-bottom:16px">${b}</div>
+<dl>${dd('Location',closed(j)?'Left the shop':j.loc)}${dd('Issued from',j.src)}${dd('Stock number',j.nsn)}${j.d23?dd('Last seen on D23',day(j.d23.at)+', '+j.d23.stat+', '+nd(j.d23.days)):''}${W?dd('S/N outboard',j.sn)+dd('S/N inboard',j.sn2):dd('Serial number',j.sn)}${dd('Status in',j.cin)}${dd('Received',day(j.at)+' by '+j.got)}${W?dd('JCN',j.jcn)+dd('350 tag',j.tag)+dd('RDD',mon(j.rdd)):''}${m?`<div><dt>${W?'Tire on this wheel':'Built onto wheel'}</dt><dd><button data-go="${m.id}" style="height:auto;padding:6px 10px;overflow-wrap:anywhere">${esc(nm(m))}</button></dd></div>`:''}${Object.keys(LAB).filter(k=>j.d[k]).map(k=>dd(LAB[k],k[0]==='f'&&k!=='fin'?day(new Date(j.d[k]+'T12:00')):j.d[k])).join('')}</dl>
+<div class="row" style="justify-content:space-between;margin-top:16px"><h3 style="margin:0">Notes (${j.notes.length})</h3>${j.del?'':bt('note','Add note')}</div>${j.notes.map(x=>`<div class="note"><b>${esc(x[1])}</b>, ${when(x[0])}
+${esc(x[2])}</div>`).join('')}
+<h3>History</h3><div class="hist">${j.log.map(l=>`<div>${when(l[0])}: ${esc(l[1])} by ${esc(l[2])}</div>`).join('')}</div>`}
+// ---- Popups. Each one returns a title, fields, a button and what happens on save. A returned string is an error. ----
+const F=(id,l,h,w)=>`<div${w?' class="w"':''}><label class="lab" for="${id}">${l}</label>${h}</div>`,I=(id,x='',t='text')=>`<input id="${id}" type="${t}" autocomplete="off" ${x}>`,Pp=(id,v='')=>I(id,`list="names" placeholder="Pick or type a name" value="${esc(v)}"`);
+const X=(id,o)=>`<select id="${id}">${o}</select>`,T=(id,p)=>`<textarea id="${id}" rows="3" placeholder="${p}"></textarea>`,say=t=>`<p class="w">${t}</p>`,V=id=>$(id)?.value.trim()||'';
+const need=(...a)=>{const x=a.filter(([id])=>$(id)&&!V(id));if(x.length){$(x[0][0]).focus();return'Still needed: '+x.map(y=>y[1]).join(', ')}};
+const pair=(w,t)=>{w.mate=t.id;t.mate=w.id;put(t,'On wheel');log(t,'Moved to On wheel');log(w,'Tire '+nm(t)+' linked')};
+const split=j=>{const m=get(j.mate);if(!m)return;const t=j.kind==='Tire'?j:m,w=j.kind==='Tire'?m:j;w.mate=t.mate=0;put(t,'On shelf');log(t,'Taken off wheel '+nm(w));log(w,'Tire '+nm(t)+' unlinked')};
+const shelf=j=>S.items.filter(t=>!t.del&&t.kind==='Tire'&&t.status==='On shelf'&&t.shop===j.shop&&t.type===j.type).sort((a,b)=>a.at-b.at).map(t=>[t.id,nm(t)+', S/N '+(t.sn||'none')+', here '+nd(days(t.at))]);
+function entry(j){const lock=j&&j.mate,W=k=>`data-k="${k}"`;return{t:j?'Edit item':'New item',go:j?'Save changes':'Log item',h:
+F('kind','Wheel or tire *',X('kind',opts(['Wheel','Tire'],undefined,j?.kind)))+F('shop','Shop *',X('shop',opts(S.shops.map(s=>s.name),'Select',j?.shop||$('fShop').value||S.mine)))+F('type','Aircraft and position *',X('type',opts(TYPES,'Select',j?.type)))+F('cin','Status in *',X('cin',opts(['New','Serviceable','Unserviceable'],'Select',j?.cin)))
++F('doc','Document number (type or scan)',I('doc',`maxlength="24" placeholder="14 or 15 characters, from the tag" value="${esc(j?.doc)}" style="font-family:Consolas,monospace"`),1)
++F('loc','Where is it?',I('loc',`placeholder="e.g. Cage 2, shelf B" value="${esc(j?.loc)}"`))+F('src','Issued from',I('src',`placeholder="e.g. MRSP, flightline" value="${esc(j?.src)}"`))+F('nsn','Stock number',I('nsn',`value="${esc(j?.nsn)}"`))+F('sn','<span id="snl">S/N outboard</span>',I('sn',`value="${esc(j?.sn)}"`))+`<div ${W(1)}>${F('sn2','S/N inboard',I('sn2',`value="${esc(j?.sn2)}"`))}</div><div ${W(1)}>${F('jcn','JCN',I('jcn',`value="${esc(j?.jcn)}"`))}</div><div ${W(1)}>${F('tag','350 tag',I('tag',`value="${esc(j?.tag)}"`))}</div><div ${W(1)}>${F('rdd','RDD (month)',I('rdd',`value="${esc(j?.rdd)}"`,'month'))}</div>`
++F('got','Received by *',Pp('got',j?j.got:S.me))+(j?'':F('nt','Note',T('nt','Anything the next person should know'),1)),
+init(){const k=()=>{const w=V('kind')==='Wheel';document.querySelectorAll('[data-k]').forEach(e=>e.hidden=!w);$('snl').textContent=w?'S/N outboard':'Serial number'};$('kind').onchange=k;k();if(j){$('kind').disabled=true;$('cin').disabled=j.kind==='Tire';if(lock)$('shop').disabled=$('type').disabled=true}},
+run(){const e=need(['shop','Shop'],['type','Aircraft and position'],['cin','Status in'],['got','Received by']);if(e)return e;const doc=norm(V('doc')),dup=doc&&S.items.find(k=>k!==j&&!k.del&&k14(k.doc)===k14(doc));
+if(dup){$('doc').focus();return`${doc} is already on a ${dup.type} ${dup.kind.toLowerCase()} in ${dup.shop} (${dup.status}). Check the tag.`}
+const w=V('kind')==='Wheel',o={kind:V('kind'),shop:V('shop'),type:V('type'),cin:V('cin'),doc,loc:V('loc'),src:V('src'),nsn:norm(V('nsn')),sn:V('sn'),sn2:w?V('sn2'):'',jcn:w?V('jcn'):'',tag:w?V('tag'):'',rdd:w?V('rdd'):'',got:V('got')};
+if(j){if(j.doc!==doc)log(j,'Document number changed from '+(j.doc||'none')+' to '+(doc||'none'));else log(j,'Edited');Object.assign(j,o);toast('Changes saved');return}
+const n=Date.now(),st=w?'Received':o.cin==='Unserviceable'?'NRTS':'On shelf',id=Math.max(0,...S.items.map(k=>k.id))+1;
+S.items.push({id,at:n,since:n,status:st,by:S.me,d:st==='NRTS'?{why:'Unserviceable when received'}:{},notes:V('nt')?[[n,S.me,V('nt')]]:[],mate:0,log:[[n,w?'Received':'Moved to '+st,S.me]],...o});
+sel=id;view='open';clr();$('fShop').value=o.shop;toast(doc?'Item logged':'Item logged. Add its document number when you have it.')}}}
+const MODES={entry:()=>entry(),edit:j=>entry(j),
+next(j){const p=path(j),i=p.indexOf(j.status),s=j.status,sh=s==='B/U'?shelf(j):0;return{t:'Finish '+s,go:'Save and move',h:
+({'T/D':()=>F('td','T/D tech *',Pp('td',S.me),1),'FAB/Paint':()=>F('fd','Dropped off *',I('fd',`value="${ymd(j.since)}"`,'date'))+F('fp','Picked up *',I('fp',`value="${ymd(Date.now())}"`,'date')),
+'B/U':()=>F('b5','5-level builder *',Pp('b5',S.me))+F('b7','7-level inspector *',Pp('b7'))+F('bin','Bolt bin',I('bin'))+F('tire','Tire used *',X('tire',opts([...sh,['none','Not logged yet, link it later']],'Select')))+(sh.length?'':say(`<span class="soft">No ${j.type} tires on the shelf in ${esc(j.shop)}. Log the tire first, or link it later.</span>`)),
+'SC/LC':()=>F('sc','Stretch check by *',Pp('sc',S.me))+F('lc','Leak check by *',Pp('lc',S.me))+F('fin','Final build 7-level *',Pp('fin'),1)}[s]||(()=>''))()
++F('nx','Send to',X('nx',opts(p.slice(i+1).map(x=>[x,x==='RTS'?'RTS, ready to turn in':x]))),1),
+run(){const e=need(['td','T/D tech'],['fd','Dropped off'],['fp','Picked up'],['b5','5-level builder'],['b7','7-level inspector'],['tire','Tire used'],['sc','Stretch check by'],['lc','Leak check by'],['fin','Final build 7-level']);if(e)return e;
+if($('b5')&&V('b5').toLowerCase()===V('b7').toLowerCase())return'The builder and the 7-level inspector must be different people.';if($('fd')&&V('fp')<V('fd'))return'Picked up can\'t be before dropped off.';
+for(const k of Object.keys(LAB))if($(k))j.d[k]=V(k);if(V('tire')&&V('tire')!=='none')pair(j,get(+V('tire')));put(j,V('nx'));log(j,'Moved to '+j.status);toast('Moved to '+j.status)}}},
+nrts:j=>({t:'Mark NRTS',go:'Mark NRTS',h:F('why','Why can\'t it be fixed here? *',I('why','placeholder="e.g. Bad race, needs overhaul"'),1)+(j.mate?say('Its tire goes back on the shelf.'):''),run(){const e=need(['why','Reason']);if(e)return e;if(j.mate)split(j);j.d.why=V('why');put(j,'NRTS');log(j,'Moved to NRTS')}}),
+back(j){const p=j.kind==='Tire'?['On shelf']:j.status==='NRTS'?path(j).slice(0,-1):path(j).slice(0,path(j).indexOf(j.status));return{t:'Move back',go:'Move back',h:F('to','Back to',X('to',opts([...p].reverse())))+F('rs','Reason *',I('rs'))+(j.mate?say('Moving back to B/U or earlier puts its tire back on the shelf.'):''),run(){const e=need(['rs','Reason']);if(e)return e;const to=V('to'),b=['Received',...STEPS];
+if(j.kind==='Wheel'&&b.indexOf(to)<=b.indexOf('B/U')){if(j.mate)split(j);['b5','b7','bin'].forEach(k=>delete j.d[k])}delete j.d.why;put(j,to);j.log.push([Date.now(),'Moved back to '+to+' ('+V('rs')+')',S.me])}}},
+link(j){const W=j.kind==='Wheel',o=W?shelf(j):S.items.filter(w=>!w.del&&w.kind==='Wheel'&&!w.mate&&w.shop===j.shop&&w.type===j.type&&w.d.b5&&['SC/LC','RTS'].includes(w.status)).map(w=>[w.id,nm(w)+', '+w.status]);return{t:W?'Link tire':'Put on a wheel',go:o.length?'Link':'',h:o.length?F('lk',W?'Tire':'Wheel',X('lk',opts(o,'Select')),1):say(W?`No ${j.type} tires on the shelf in ${esc(j.shop)}. Log the tire first.`:`No built ${j.type} wheels in ${esc(j.shop)} are missing a tire. Normally you pick the tire while finishing B/U on the wheel.`),run(){const e=need(['lk',W?'Tire':'Wheel']);if(e)return e;const m=get(+V('lk'));W?pair(j,m):pair(m,j);toast('Linked')}}},
+turn(j){const m=get(j.mate);if(!j.doc||(m&&!m.doc))return{t:'Turn in',h:say(`${j.doc?'The tire on this wheel':'This item'} has no document number. Add it with Edit before turning in.`)};
+return{t:'Turn in',go:'Turn in',h:say('Type or scan the document number from the tag. It has to match this record.')+F('cd',(m?'Wheel':j.kind)+' document number *',I('cd','style="font-family:Consolas,monospace"'),1)+(m?F('ct','Tire document number *',I('ct','style="font-family:Consolas,monospace"'),1):'')
++F('cc','Condition code *',X('cc',opts(COND,'Select',j.status==='RTS'?COND[0]:'')))+F('wh','Who took it *',I('wh','placeholder="Name of the person who signed"'))+F('ph','Photo of signed paperwork (demo keeps the name only)',I('ph','','file'),1)+`<label class="tick w"><input type="checkbox" id="sg">I have the signed paperwork in hand *</label>`+say(`<span class="soft">For this demo the number${m?'s are':' is'} ${esc(j.doc)}${m?' and '+esc(m.doc):''}.</span>`),
+run(){const e=need(['cd','Document number'],['ct','Tire document number'],['cc','Condition code'],['wh','Who took it']);if(e)return e;for(const[k,id]of[[j,'cd'],...(m?[[m,'ct']]:[])])if(k14(V(id))!==k14(k.doc)||norm(V(id)).length<14){$(id).focus();return`Stop: ${norm(V(id))} doesn't match this ${k.kind.toLowerCase()}'s record. Check you have the right item and tag before anyone takes it.`}
+if(!$('sg').checked)return'Get the paperwork signed, then tick the box.';const n=Date.now(),files=[...$('ph').files].map(f=>f.name);
+for(const k of m?[j,m]:[j]){k.turn={at:n,by:S.me,who:V('wh'),cond:V('cc'),files,prev:k.status,out:j.status};put(k,'Turned in');log(k,'Turned in');}toast(m?'Wheel and tire turned in. The shop is covered.':'Turned in. The shop is covered.')}}},
+clear:j=>({t:'Supply cleared it',go:'Mark cleared',h:say(`Only mark ${esc(j.doc)} once supply shows the document number cleared.`)+F('cdt','Date supply cleared it *',I('cdt',`value="${ymd(Date.now())}" max="${ymd(Date.now())}"`,'date'),1)+(j.mate?say(`Its ${j.kind==='Wheel'?'tire':'wheel'} has its own document number, so clear that one separately.`):''),run(){const e=need(['cdt','Date']);if(e)return e;if(V('cdt')<ymd(j.turn.at))return'The clear date can\'t be before it was turned in ('+day(j.turn.at)+').';if(V('cdt')>ymd(Date.now()))return'The clear date can\'t be in the future.';j.clear={at:Date.now(),date:V('cdt'),by:S.me};put(j,'Cleared');log(j,'Cleared');toast('Cleared and closed')}}),
+undo(j){const m=get(j.mate),c=j.status==='Cleared';return{t:c?'Undo clear':'Undo turn-in',go:'Undo',h:say(c?'It goes back to waiting on supply.':m?'The wheel and its tire both come back to the shop.':'It comes back to the shop.')+F('rs','Reason *',I('rs'),1),run(){const e=need(['rs','Reason']);if(e)return e;if(!c&&m?.status==='Cleared')return`Supply already cleared ${m.doc}. Undo that clear first.`;const r=' ('+V('rs')+')';
+if(c){delete j.clear;put(j,'Turned in');j.since=j.turn.at;log(j,'Clear undone'+r)}else for(const k of m?[j,m]:[j]){put(k,k.turn.prev);delete k.turn;log(k,'Turn-in undone'+r)}}}},
+loc:j=>({t:'Set location',go:'Save',h:F('lo','Where is it now? *',I('lo',`placeholder="e.g. Cage 2, shelf B" value="${esc(j.loc)}"`),1),run(){const e=need(['lo','Location']);if(e)return e;j.loc=V('lo');log(j,'Location set to '+j.loc);toast('Location saved')}}),
+d23:()=>({t:'Check against D23',h:say('In Excel, open the W&T tab of the D23, press Ctrl+A, then Ctrl+C, and paste it below. In this demo use made-up data only.')+F('dsh','Shop this D23 covers',X('dsh',opts(S.shops.map(s=>s.name),undefined,S.mine)),1)+F('dt23','D23 rows',`<textarea id="dt23" rows="5" style="font:13px Consolas,monospace;white-space:pre;overflow-x:auto"></textarea>`,1)+`<div class="w row"><button type="button" class="go" id="dchk">Check</button><button type="button" id="dsam">Use a made-up D23</button></div><div class="w" id="dres"></div>`,
+init(){$('dsam').onclick=()=>{$('dt23').value=sampleD23(V('dsh'));check()};$('dchk').onclick=()=>check();$('dsh').onchange=()=>$('dres').innerHTML=''}}),
+note:()=>({t:'Add note',go:'Add note',h:F('nx1','Note *',T('nx1','What you did or found'),1),run(){const e=need(['nx1','Note']);if(e)return e;get(sel).notes.push([Date.now(),S.me,V('nx1')])}}),
+del:j=>({t:'Delete this item?',go:'Delete',h:say(`${esc(nm(j))} will be hidden, not erased. Anyone can restore it from the Deleted list. If it left the shop, turn it in instead so the record stays.`)+F('rs','Reason *',I('rs','placeholder="e.g. Logged twice"'),1),run(){const e=need(['rs','Reason']);if(e)return e;if(j.mate)split(j);j.del=Date.now();log(j,'Deleted ('+V('rs')+')');$('main').classList.remove('show');toast('Moved to Deleted')}}),
+shops:()=>({t:'Shop steps',go:'Save',h:say('Untick a step a shop doesn\'t do. A shop with none only receives and turns in.')+S.shops.map((s,i)=>`<div class="w shop"><b>${esc(s.name)}</b><div class="row">${STEPS.map((p,k)=>`<label class="tick"><input type="checkbox" id="s${i}_${k}"${s.steps.includes(p)?' checked':''}>${p}</label>`).join('')}</div></div>`).join('')+F('ns','Add a shop (starts with every step)',I('ns','maxlength="30"'),1),run(){const n=V('ns');if(n&&S.shops.some(s=>s.name.toLowerCase()===n.toLowerCase()))return'That shop is already listed.';S.shops.forEach((s,i)=>s.steps=STEPS.filter((p,k)=>$('s'+i+'_'+k).checked));if(n)S.shops.push({name:n,steps:[...STEPS]});setup();toast('Shop steps saved')}}),
+report:()=>({t:'Staff meeting numbers',h:`<div class="np">${F('rs1','Shop',X('rs1',opts(S.shops.map(s=>s.name),'All shops',$('fShop').value)))}</div><div class="np">${F('rd','Turned in during',X('rd',opts([[7,'Last 7 days'],[30,'Last 30 days'],[180,'Last 6 months']])))}</div><div class="w" id="rb"></div><div class="w row np"><button type="button" class="go" id="rc">Copy for Excel</button>${self===top?'<button type="button" id="rp">Print</button>':''}</div>`,init(){const go=()=>{const R=report();$('rb').innerHTML=`<p style="margin-bottom:8px"><b>${esc(V('rs1')||'All shops')}</b>, made ${when(Date.now())}. Made-up data.</p><div class="scroll"><table class="num"><thead><tr>${R.head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${R.rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p style="margin-top:12px">${R.tires}</p>`};$('rs1').onchange=$('rd').onchange=go;go();$('rc').onclick=()=>{const R=report();copy([R.head,...R.rows].map(r=>r.join('\t')).join('\n'),'Copied. Paste it into Excel.')};if($('rp'))$('rp').onclick=()=>print()}}),
+help:()=>({t:'How to use',h:`<div class="w help"><h3>A wheel, start to finish</h3><ol><li>Press New item and scan or type the document number.</li><li>Press Move to next step each time a step is finished. Your name and the time are saved.</li><li>At B/U, pick the tire you used. The wheel and tire records are now linked.</li><li>At RTS or NRTS, press Turn in. Scan the tag, then enter the condition code and who took it.</li><li>When supply clears the document number, press Supply cleared it.</li></ol><h3>A tire</h3><p>Log it the same way. New and serviceable tires go on the shelf until a wheel uses them. Unserviceable tires go straight to NRTS for turn-in.</p><h3>Every time a new D23 comes out</h3><p>Press Check against D23 and paste the W&amp;T tab. It lists what supply says you have that isn't logged, and what supply has cleared.</p><h3>What can go wrong</h3><div class="scroll"><table><thead><tr><th>Problem</th><th>Fix</th></tr></thead><tbody>${[['The D23 lists something you can\'t find','Leave it unticked. Search the building shown on the D23 and who it was issued from, then tell your supervisor.'],['The D23 check finds no rows','Copy whole rows from Excel, starting at the Document # column.'],['The turn-in says the number doesn\'t match','Stop the hand-off. You have the wrong tag or the wrong record. Search the number on the tag to find its record.'],['Supply says they never got it','Search the document number and press Copy turn-in details. Pull the signed paperwork.'],['The number is already used','Open the record it names. One of the two tags was read wrong.'],['The tire isn\'t in the B/U list','It isn\'t logged, or it\'s under another shop or aircraft. Log it, or pick "Not logged yet" and link it later.'],['Moved to the wrong step','Press Move back and give a reason.'],['Turned in the wrong item','Press Undo turn-in and give a reason. The history keeps both.'],['Logged twice','Delete the extra one. It can be restored.']].map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td></tr>`).join('')}</tbody></table></div></div>`})};
+// ---- D23 check. Column order matches the D23: document, CIC, stock, qty, ERRCD, status code, status days, phrase, location, ISU days, ISU days, noun, repair shop, status ----
+function readD23(t){const seen={};return t.split(/\r?\n/).map(l=>l.split('\t').map(c=>c.trim())).filter(c=>/^[A-Z0-9]{14,15}$/i.test(c[0])&&/\d{8}/.test(c[0])&&(c[12]==='WT'||/\b(TIRE|WHEEL)\b/i.test(c[11]||''))).map(c=>({doc:norm(c[0]),nsn:norm(c[2]),stat:c[5]&&c[5]!=='-'?c[5]:'no status',loc:c[8]||'',days:parseInt(c[9])||0,noun:c[11]||'',src:(c[13]||'').replace(/^ISU FROM /i,'')})).filter(x=>!seen[k14(x.doc)]&&(seen[k14(x.doc)]=1))}
+function guess(x){const old=S.items.find(j=>j.type&&j.nsn&&j.nsn===x.nsn),n=x.noun.toUpperCase(),ac=(n.match(/KC-?135|KC-?46|C-?130|C-?17|E-?3/)||[''])[0].replace(/^(KC|C|E)-?/,'$1-'),ps=/NOSE|NLG/.test(n)?' N':/MAIN|MLG/.test(n)?' M':'';return{kind:/^2620/.test(x.nsn)||/\bTIRE\b/.test(n)?'Tire':'Wheel',type:ac&&ps&&TYPES.includes(ac+ps)?ac+ps:old?.type||''}}
+function sampleD23(sh){const L=S.items.filter(j=>!j.del&&j.shop===sh&&j.doc&&j.status!=='Cleared'),skip=L.find(j=>j.status==='Turned in'),t=new Date(Date.now()-9*D),jd=t.getFullYear()%10+String(Math.round((new Date(t.getFullYear(),t.getMonth(),t.getDate())-new Date(t.getFullYear(),0,0))/D)).padStart(3,'0');
+const line=(d,nsn,st,loc,dy,noun,src)=>[d,'U',nsn,1,'XF3',st,0,'ISU',loc,dy,dy,noun,'WT','ISU FROM '+src].join('\t');
+return['Document #\tCIC\tStock #\tQty\tERRCD\tCur DIFM Stat Cd\tCurrent Status Days\tDIFM Status Phrase\tLocation\tISU DIFM Days\tISU Days\tNomenclature\tRepair Shop\tStatus',...L.filter(j=>j!==skip).map(j=>line(k14(j.doc),j.nsn,j.status==='Received'||j.kind==='Tire'?'-':'INW','814',days(j.at),j.kind==='Tire'?'TIRE,PNEUMATIC,AIRC':'WHEEL,LANDING GEAR','SUPPLY')),line('X999ZZ'+jd+'0901','1630000000901','-','707',9,'WSMT=KC135 MAIN WHEEL','MRSP'),line('X999ZZ'+jd+'0902','2620000000902','-','',9,'TIRE,PNEUMATIC,AIRC','MRSP')].join('\n')}
+function check(){const rows=readD23($('dt23').value),sh=V('dsh'),el=$('dres');if(!rows.length){el.innerHTML='<p class="late">No wheel or tire rows found. Copy whole rows from Excel, starting at the Document # column.</p>';return}
+const on=new Map(rows.map(x=>[k14(x.doc),x])),live=S.items.filter(j=>!j.del&&j.doc),by=new Map(live.map(j=>[k14(j.doc),j])),own=live.filter(j=>j.shop===sh),n=Date.now();
+rows.forEach(x=>{const j=by.get(k14(x.doc));if(j)j.d23={at:n,stat:x.stat,days:x.days}});save();
+const miss=rows.filter(x=>!by.has(k14(x.doc))),gone=own.filter(j=>j.status==='Turned in'&&!on.has(k14(j.doc))),odd=own.filter(j=>!closed(j)&&!on.has(k14(j.doc))),still=own.filter(j=>closed(j)&&on.has(k14(j.doc))),good=rows.length-miss.length;
+const sec=(t,p,h)=>h?`<h3 style="margin:18px 0 2px">${t}</h3><p class="soft">${p}</p>${h}`:'',plain=j=>`<div class="drow"><b>${j.doc}</b> <span class="soft">${j.type} ${j.kind}, ${j.status}${j.loc&&!closed(j)?', '+esc(j.loc):''}</span></div>`;
+el.innerHTML=`<p><b>${rows.length} on the D23. ${good} already in the tracker, ${miss.length} not logged.</b></p>`
++sec(`On the D23, not in your tracker (${miss.length})`,'Supply says your shop has these. Find each one, then tick it.',miss.length&&miss.map((x,i)=>{const g=guess(x);return`<div class="drow"><label class="tick"><input type="checkbox" id="dm${i}"><b>${x.doc}</b></label><span class="soft">${g.kind}, ${esc(x.noun)}, issued ${nd(x.days)} ago${x.loc?', D23 location '+esc(x.loc):', no D23 location'}</span><select id="dy${i}" aria-label="Aircraft and position for ${x.doc}">${opts(TYPES,'Aircraft?',g.type)}</select></div>`}).join('')+`<div class="row" style="margin-top:8px"><input id="dlo" aria-label="Where are the ticked items?" placeholder="Where are the ticked items?" style="flex:1 1 200px;width:auto"><button type="button" class="go" id="dlog">Log ticked</button></div>`)
++sec(`Turned in and gone from the D23 (${gone.length})`,'Supply has most likely cleared these. This only holds if you pasted the whole D23.',gone.length&&gone.map(j=>`<div class="drow"><label class="tick"><input type="checkbox" id="dc${j.id}"><b>${j.doc}</b></label><span class="soft">${j.type} ${j.kind}, taken by ${esc(j.turn.who)}, ${day(j.turn.at)}</span></div>`).join('')+'<div class="row" style="margin-top:8px"><button type="button" class="go" id="dclr">Mark ticked as cleared</button></div>')
++sec(`Turned in or cleared, still on the D23 (${still.length})`,'Supply still has these against your shop. Search the number and use Copy turn-in details.',still.length&&still.map(plain).join(''))
++sec(`On hand, not on the D23 (${odd.length})`,'Check the number against the tag. It may be typed wrong or already cleared.',odd.length&&odd.map(plain).join(''))+'<p class="err" id="derr" role="alert" style="margin-top:8px"></p>';
+const fail=m=>$('derr').textContent=m;
+if($('dlog'))$('dlog').onclick=()=>{const t=miss.map((x,i)=>({x,ty:V('dy'+i),on:$('dm'+i).checked})).filter(a=>a.on);if(!t.length)return fail('Tick the items you found first.');if(t.some(a=>!a.ty))return fail('Pick the aircraft for each ticked item.');if(!V('dlo'))return fail('Enter where the ticked items are.');
+const lo=V('dlo');t.forEach(({x,ty})=>{const g=guess(x),st=g.kind==='Wheel'?'Received':'On shelf',id=Math.max(0,...S.items.map(k=>k.id))+1;S.items.push({id,kind:g.kind,type:ty,shop:sh,at:n-x.days*D,since:n,status:st,by:S.me,cin:'',doc:x.doc,loc:lo,src:x.src,nsn:x.nsn,sn:'',sn2:'',jcn:'',tag:'',rdd:'',got:S.me,d:{},notes:[],mate:0,log:[[n,g.kind==='Wheel'?'Received':'Moved to On shelf',S.me],[n,'Logged from the D23',S.me]]})});save();list();check();toast(t.length+' logged')};
+if($('dclr'))$('dclr').onclick=()=>{const t=gone.filter(j=>$('dc'+j.id).checked);if(!t.length)return fail('Tick the items to clear first.');t.forEach(j=>{j.clear={at:Date.now(),date:ymd(Date.now()),by:S.me};put(j,'Cleared');log(j,'Cleared');log(j,'No longer on the D23')});save();list();check();toast(t.length+' cleared')}}
+function report(){const sh=V('rs1'),n=+V('rd'),L=S.items.filter(j=>!j.del&&(!sh||j.shop===sh)),w=L.filter(j=>j.kind==='Wheel'),t=L.filter(j=>j.kind==='Tire'),rec=(j,o)=>j.turn&&j.turn.out===o&&Date.now()-j.turn.at<=n*D;
+const cols=[...['Received',...STEPS,'RTS','NRTS'].map(s=>j=>j.status===s),j=>rec(j,'RTS'),j=>rec(j,'NRTS'),j=>j.status==='Turned in'],row=(l,a)=>[l,...cols.map(c=>a.filter(c).length)],c=f=>t.filter(f).length;
+return{head:['Wheels','Received',...STEPS,'Ready RTS','Holding NRTS','Turned in RTS','Turned in NRTS','Waiting on supply'],rows:[...TYPES.map(x=>row(x,w.filter(j=>j.type===x))),row('Total',w)],tires:`<b>Tires:</b> ${c(j=>j.status==='On shelf')} on the shelf, ${c(j=>j.status==='On wheel')} on wheels, ${c(j=>j.status==='NRTS')} holding NRTS, ${c(j=>j.status==='Turned in')} waiting on supply.`}}
+const copy=async(t,ok)=>{try{await navigator.clipboard.writeText(t);toast(ok)}catch{toast('Copy was blocked here. Select the text and copy it by hand.')}};
+function open(mode,vals){const j=['entry','shops','report','help','d23'].includes(mode)?null:get(sel);if(j===undefined)return;const m=MODES[mode](j);cur={mode,id:sel,run:m.run};$('dt').textContent=m.t;
+$('db').innerHTML=m.h+(m.go?`<p class="w err" id="err" role="alert"></p><div class="w row end"><button type="button" data-x>Cancel</button><button class="go" id="ok">${m.go}</button></div>`:'');
+if(vals)for(const[k,v]of Object.entries(vals)){const e=$(k);if(e)e.type==='checkbox'?e.checked=v:e.value=v}m.init?.();if(!$('dlg').open)$('dlg').showModal();$('dlg').scrollTop=0}
+$('f').onsubmit=e=>{e.preventDefault();if(!cur?.run)return;const x=cur.run();if(x){$('err').textContent=x;$('err').scrollIntoView({block:'nearest'});return}$('dlg').close();save();list()};
+$('dlg').addEventListener('close',()=>{cur=null;$('db').innerHTML=''});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if('x'in b.dataset)return $('dlg').close();if(b.dataset.m)return open(b.dataset.m);
+if(b.dataset.v){view=b.dataset.v;return list()}if(b.dataset.id){sel=+b.dataset.id;$('main').classList.add('show');list();if(innerWidth<900)scrollTo(0,0);return}
+if(b.dataset.go){sel=+b.dataset.go;const j=get(sel);if(!match(base()).includes(j)){view='all';clr();$('fShop').value=''}return list()}
+if(b.id==='back')return $('main').classList.remove('show');const j=get(sel),d=b.dataset.do;
+if(d==='restore'){delete j.del;log(j,'Restored');view='all';toast('Restored')}else if(d==='unlink'){split(j);toast('Unlinked. The tire is back on the shelf.')}
+else if(d==='proof')return copy(`Document number ${j.doc}\n${j.type} ${j.kind.toLowerCase()}, S/N ${[j.sn,j.sn2].filter(Boolean).join(' / ')||'none'}\nTaken by ${j.turn.who}, ${when(j.turn.at)}\nCondition ${j.turn.cond}\nTurned in by ${j.turn.by}, ${j.shop}\n${j.clear?'Cleared by supply '+day(new Date(j.clear.date+'T12:00')):'Not yet cleared by supply'}`,'Turn-in details copied');else return;save();list()});
+['q','fShop','fKind','fType','fStep'].forEach(i=>$(i).addEventListener('input',list));$('mine').onchange=e=>{S.mine=e.target.value;$('fShop').value=S.mine;save();list();toast('Showing what '+S.mine+' has')};$('me').onchange=e=>{S.me=e.target.value;save();toast('Now acting as '+S.me)};
+let sure=0;$('reset').onclick=e=>{const b=e.currentTarget;if(!sure){sure=1;b.textContent='Click again to reset';setTimeout(()=>{sure=0;b.textContent='Reset demo'},3000);return}sure=0;b.textContent='Reset demo';S=sample();sel=1;view='open';save();setup();clr();list();toast('Demo reset')};
+function setup(){const k=$('fShop').options.length?$('fShop').value:S.mine;$('mine').innerHTML=opts(S.shops.map(s=>s.name),undefined,S.mine);$('fShop').innerHTML=opts(S.shops.map(s=>s.name),'All shops',k);$('me').innerHTML=opts(PEOPLE,undefined,S.me)}
+$('fKind').innerHTML=opts(['Wheel','Tire'],'Wheels and tires');$('fType').innerHTML=opts(TYPES,'All aircraft');$('fStep').innerHTML=opts(['Received',...STEPS,'RTS','NRTS','On shelf','On wheel','Turned in','Cleared'],'All statuses');$('names').innerHTML=PEOPLE.map(p=>`<option value="${p}">`).join('');
+addEventListener('claude:export',e=>e.detail.setRows('#list',S.items.filter(j=>!j.del).map(j=>({'Document number':nm(j),Item:j.type+' '+j.kind,Shop:j.shop,Location:j.loc||'',Status:j.status,'Serial number':[j.sn,j.sn2].filter(Boolean).join(' / '),'Linked to':j.mate?nm(get(j.mate)):'','Taken by':j.turn?.who||'','Needs attention':issues(j).join(' ')}))));
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({sel,view,mode:cur?.mode,vals:cur?Object.fromEntries([...$('db').querySelectorAll('input:not([type=file]),select,textarea')].map(e=>[e.id,e.type==='checkbox'?e.checked:e.value])):null}));
+const start=d=>{if(d?.sel){sel=d.sel;view=d.view}setup();list();if(d?.mode)open(d.mode,d.vals)};hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script>
+</body>
+</html>
