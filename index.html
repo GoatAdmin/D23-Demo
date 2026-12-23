@@ -30,6 +30,7 @@ header h1{font-size:32px;line-height:1.05;font-weight:800;margin-top:4px}header 
 <header>
 <div class="strip"><span>Concept for a Supply tab. Made-up data, kept only in this browser. Don't enter real numbers or names.</span><span class="who"><label for="me">Acting as</label><select id="me"></select><button id="reset">Reset</button></span></div>
 <h1>D23 accountability</h1>
+<p id="other" hidden style="margin-top:6px"><a href="wheel-tire/" style="color:var(--sky);font-weight:600;display:inline-block;padding:8px 0">Open the wheel and tire tracker</a></p>
 </header>
 <nav class="tabs" id="tabs" aria-label="D23 lists"></nav>
 
@@ -168,6 +169,7 @@ $('main').addEventListener('change',e=>{const t=e.target;if(t.dataset.k){t.check
 $('me').innerHTML=opts(PEOPLE,undefined,S.me);$('names').innerHTML='';$('me').onchange=e=>{S.me=e.target.value;save();toast('Now acting as '+S.me)};
 let sure=0;$('reset').onclick=e=>{const b=e.currentTarget;if(!sure){sure=1;b.textContent='Click again';setTimeout(()=>{sure=0;b.textContent='Reset'},3000);return}sure=0;b.textContent='Reset';S=sample();$('me').value=S.me;q='';view='open';ticked.clear();save();draw();toast('Demo reset')};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({tab,view,q,m:cur?.mode,i:cur?.i,v:cur?Object.fromEntries([...$('db').querySelectorAll('input,select,textarea')].map(e=>[e.id,e.type==='checkbox'?e.checked:e.value])):null}));
+if(location.hostname.endsWith('github.io'))document.getElementById('other').hidden=false;
 const start=d=>{if(d?.tab){tab=d.tab;view=d.view;q=d.q||''}draw();if(d?.m&&!['seen','move'].includes(d.m))open(d.m,d.i,d.v)};hot?.ready?hot.ready(start):start(hot?.data);
 }
 </script>

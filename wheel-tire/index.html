@@ -39,7 +39,7 @@ header>div{position:relative}header>div:last-child{flex:none}header h1{font-size
 <div class="demo">Demo with made-up data. Don't enter real document numbers, serial numbers or names.</div>
 <header>
 <svg viewBox="0 0 340 200" aria-hidden="true"><g fill="#7b2424"><circle cx="105" cy="100" r="92"/><circle cx="262" cy="112" r="68"/></g><g fill="#5c1414"><circle cx="105" cy="100" r="56"/><circle cx="262" cy="112" r="40"/></g><g fill="#7b2424"><circle cx="105" cy="100" r="48"/><circle cx="262" cy="112" r="34"/></g><g fill="none" stroke="#5c1414" stroke-width="13" stroke-dasharray="13 13.9"><circle cx="105" cy="100" r="34.3"/><circle cx="262" cy="112" r="24" stroke-width="9" stroke-dasharray="9 9.85"/></g><g fill="#5c1414"><circle cx="105" cy="100" r="13"/><circle cx="262" cy="112" r="9"/></g></svg>
-<div><p>Supply accountability</p><h1>Wheel and tire tracker</h1></div>
+<div><p>Supply accountability</p><h1>Wheel and tire tracker</h1><p id="other" hidden><a href="../" style="color:#fff;font-weight:600;display:inline-block;padding:8px 0">Open the D23 tabs</a></p></div>
 <div class="who"><div><label for="mine">My shop</label><select id="mine"></select></div><div><label for="me">Acting as</label><select id="me"></select></div></div>
 </header>
 <div class="bar">
@@ -254,6 +254,7 @@ function setup(){const k=$('fShop').options.length?$('fShop').value:S.mine;$('mi
 $('fKind').innerHTML=opts(['Wheel','Tire'],'Wheels and tires');$('fType').innerHTML=opts(TYPES,'All aircraft');$('fStep').innerHTML=opts(['Received',...STEPS,'RTS','NRTS','On shelf','On wheel','Turned in','Cleared'],'All statuses');$('names').innerHTML=PEOPLE.map(p=>`<option value="${p}">`).join('');
 addEventListener('claude:export',e=>e.detail.setRows('#list',S.items.filter(j=>!j.del).map(j=>({'Document number':nm(j),Item:j.type+' '+j.kind,Shop:j.shop,Location:j.loc||'',Status:j.status,'Serial number':[j.sn,j.sn2].filter(Boolean).join(' / '),'Linked to':j.mate?nm(get(j.mate)):'','Taken by':j.turn?.who||'','Needs attention':issues(j).join(' ')}))));
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({sel,view,mode:cur?.mode,vals:cur?Object.fromEntries([...$('db').querySelectorAll('input:not([type=file]),select,textarea')].map(e=>[e.id,e.type==='checkbox'?e.checked:e.value])):null}));
+if(location.hostname.endsWith('github.io'))document.getElementById('other').hidden=false;
 const start=d=>{if(d?.sel){sel=d.sel;view=d.view}setup();list();if(d?.mode)open(d.mode,d.vals)};hot?.ready?hot.ready(start):start(hot?.data);
 }
 </script>
