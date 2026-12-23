@@ -1,0 +1,24 @@
+<!-- D23 accountability, working version. Paste this into the Modern Script Editor.
+     This small code shows the file d23-app.txt from this site's own Documents library.
+     Put that file in Documents first (not inside a folder). -->
+<div id="rr-d23"><p style="font:16px 'Segoe UI',Arial,sans-serif;padding:16px;margin:0"><b>Still editing? This message is normal.</b> The D23 shows on the saved page.</p></div>
+<script type="text/javascript">
+(function(){
+var LIBRARY='Shared Documents', FILE='d23-app.txt';
+var host=document.getElementById('rr-d23');if(!host)return;
+function say(t){host.innerHTML='<p style="font:16px \'Segoe UI\',Arial,sans-serif;padding:16px;margin:0"></p>';host.firstChild.textContent=t}
+// A home page can open at the site's short address, so work out the site from either kind.
+var site=location.pathname.replace(/\/(sitepages|_layouts)\/.*$/i,'').replace(/\/[^\/]*\.aspx$/i,'').replace(/\/+$/,'');
+say('Loading the D23...');
+fetch(site+'/'+encodeURIComponent(LIBRARY)+'/'+encodeURIComponent(FILE),{credentials:'same-origin',cache:'no-cache'}).then(function(r){
+  if(r.status===404)throw new Error('Message 2: '+FILE+' was not found in Documents. Check the name and that it is not inside a folder.');
+  if(!r.ok)throw new Error('Message 3: the site would not open '+FILE+' (code '+r.status+').');
+  return r.text();
+}).then(function(t){
+  if(t.indexOf('END OF FILE')<0)throw new Error('Message 4: '+FILE+' is not complete. Download it from GitHub again and replace it.');
+  host.innerHTML=t;
+  Array.prototype.slice.call(host.getElementsByTagName('script')).forEach(function(s){s.parentNode.removeChild(s);new Function(s.textContent).call(window)});
+}).catch(function(e){say(/^Message/.test(e.message)?e.message:'Message 5: the D23 did not start. '+e.message)});
+})();
+</script>
+<!-- END OF SMALL CODE -->

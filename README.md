@@ -1,37 +1,18 @@
 # D23-Demo
 
-Clickable demos for tracking D23 items by document number. All data is made up.
+Demos for tracking D23 items by document number, and the version for real use on SharePoint.
 
 **Never put real document numbers, serial numbers, names or D23 files in this repository. It is public.**
 
-| Demo | Link | File |
+| Demo, made-up data | Link | File |
 | --- | --- | --- |
-| D23 accountability (DIFM, wheels and tires, log) | https://goatadmin.github.io/D23-Demo/ | `index.html` |
-| Wheel and tire tracker (shop steps) | https://goatadmin.github.io/D23-Demo/wheel-tire/ | `wheel-tire/index.html` |
+| D23 accountability | https://goatadmin.github.io/D23-Demo/ | `index.html` |
+| Wheel and tire tracker | https://goatadmin.github.io/D23-Demo/wheel-tire/ | `wheel-tire/index.html` |
 
-Entries stay in each person's own browser. Nobody else sees them.
+The turnover log demo is in [Turnover-demo](https://github.com/GoatAdmin/Turnover-demo).
 
-## Turn on the links
+## D23 for real use
 
-Settings, then Pages. Set the source to **Deploy from a branch**, the branch to `main` and the folder to `/ (root)`, then Save. Wait about 2 minutes.
+`sharepoint/` has the working version and [its steps](sharepoint/README.md). It starts empty and saves to the SharePoint site it is on. No records come back to GitHub. `tools/build_d23.py` makes it from `index.html`.
 
-## Put a demo on a SharePoint page
-
-Needs the Modern Script Editor web part. Open a file below, press **Copy raw file**, and paste it into the web part.
-
-| File | Use |
-| --- | --- |
-| `sharepoint/d23-paste.txt` | The whole D23 demo |
-| `sharepoint/wheel-tire-paste.txt` | The whole wheel and tire demo |
-| `sharepoint/short-link.txt` | Shows the live GitHub page. Use it if the site blocks scripts |
-
-The paste files are copies. Paste again after the demo changes. The short link updates by itself.
-
-## What can go wrong
-
-| Problem | Fix |
-| --- | --- |
-| Link shows 404 | Wait 2 minutes, then check the Pages settings and the capital letters in the link |
-| Old version showing | Ctrl+Shift+R |
-| Link blocked at work | The network may block github.io. Show it on a personal device |
-| Entries missing on another computer | Expected. They stay in one browser |
+Older paste files were removed on 23 Dec 2026. They are still under the tag [before-cleanup-2026-12-23](https://github.com/GoatAdmin/D23-Demo/tree/before-cleanup-2026-12-23).
