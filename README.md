@@ -15,6 +15,18 @@ Entries stay in each person's own browser. Nobody else sees them.
 
 Settings, then Pages. Set the source to **Deploy from a branch**, the branch to `main` and the folder to `/ (root)`, then Save. Wait about 2 minutes.
 
+## Put a demo on a SharePoint page
+
+Needs the Modern Script Editor web part. Open a file below, press **Copy raw file**, and paste it into the web part.
+
+| File | Use |
+| --- | --- |
+| `sharepoint/d23-paste.txt` | The whole D23 demo |
+| `sharepoint/wheel-tire-paste.txt` | The whole wheel and tire demo |
+| `sharepoint/short-link.txt` | Shows the live GitHub page. Use it if the site blocks scripts |
+
+The paste files are copies. Paste again after the demo changes. The short link updates by itself.
+
 ## What can go wrong
 
 | Problem | Fix |
